@@ -65,6 +65,11 @@
         </span>
         <span class="garantia-valor">{{ formatCOP(g.valor) }}</span>
       </div>
+      <div class="card-footer" *ngIf="puedeEditar(g)">
+        <button class="btn-editar" (click)="editarGarantia(g)" matTooltip="Corregir cliente o valor">
+          <mat-icon>edit</mat-icon> Editar
+        </button>
+      </div>
     </div>
   </div>
 

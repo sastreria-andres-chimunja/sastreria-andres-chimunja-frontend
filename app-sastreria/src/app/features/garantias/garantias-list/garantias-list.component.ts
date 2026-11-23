@@ -105,6 +105,23 @@ export class GarantiasListComponent implements OnInit {
     this.cargar();
   }
 
+  /** Admin edita cualquiera; los demás, solo las suyas. Nunca una ya pagada
+   * (ya se reconoció en una nómina). */
+  puedeEditar(g: any): boolean {
+    if (g.pagado) return false;
+    return this.authService.esAdmin() || g.idEmpleado === this.authService.getIdEmpleado();
+  }
+
+  editarGarantia(g: any): void {
+    this.dialog.open(CrearGarantiaComponent, {
+      width: '400px',
+      autoFocus: false,
+      data: { garantia: g },
+    }).afterClosed().subscribe((ok) => {
+      if (ok) this.cargar();
+    });
+  }
+
   nuevaGarantia(): void {
     this.dialog.open(CrearGarantiaComponent, {
       width: '400px',

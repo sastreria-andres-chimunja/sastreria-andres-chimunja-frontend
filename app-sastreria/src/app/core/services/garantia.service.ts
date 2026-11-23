@@ -22,6 +22,10 @@ export class GarantiaService {
     return this.http.get(this.api, { params });
   }
 
+  actualizar(idGarantia: number, nombreCliente: string, valor: number) {
+    return this.http.put<any>(`${this.api}/${idGarantia}`, { nombreCliente, valor });
+  }
+
   actualizarComision(idGarantia: number, comisionEmpleado: number) {
     return this.http.put<any>(`${this.api}/${idGarantia}/comision`, { comisionEmpleado });
   }

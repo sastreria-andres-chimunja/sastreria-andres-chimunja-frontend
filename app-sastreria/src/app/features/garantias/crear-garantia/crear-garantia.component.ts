@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, Inject, OnDestroy, Optional } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -50,10 +50,13 @@ export class CrearGarantiaComponent implements OnDestroy {
     private authService: AuthService,
     private clienteService: ClienteService,
     private dialogRef: MatDialogRef<CrearGarantiaComponent>,
+    // Con { garantia } el mismo formulario sirve para editarla.
+    @Optional() @Inject(MAT_DIALOG_DATA) private data: { garantia?: any } | null,
   ) {
+    const g = this.data?.garantia;
     this.form = this.fb.group({
-      nombreCliente: ['', [Validators.required]],
-      valor: [null, [Validators.required, Validators.min(1)]],
+      nombreCliente: [g?.nombreCliente ?? '', [Validators.required]],
+      valor: [g?.valor != null ? Number(g.valor) : null, [Validators.required, Validators.min(1)]],
     });
 
     this.busquedaSub = this.busquedaCliente$
@@ -83,6 +86,8 @@ export class CrearGarantiaComponent implements OnDestroy {
     this.clientesSugeridos = [];
   }
 
+  get esEdicion(): boolean { return !!this.data?.garantia; }
+
   getInitials(nombre: string): string {
     return (nombre || '').charAt(0).toUpperCase();
   }
@@ -92,21 +97,24 @@ export class CrearGarantiaComponent implements OnDestroy {
       this.form.markAllAsTouched();
       return;
     }
-    const idEmpleado = this.authService.getIdEmpleado();
-    if (!idEmpleado) return;
-
     const { nombreCliente, valor } = this.form.value;
+    const idEmpleado = this.authService.getIdEmpleado();
+    if (!this.esEdicion && !idEmpleado) return;
+
     this.isLoading = true;
-    this.garantiaService.crear(idEmpleado, nombreCliente, valor).subscribe({
+    const peticion = this.esEdicion
+      ? this.garantiaService.actualizar(this.data!.garantia.idGarantia, nombreCliente, valor)
+      : this.garantiaService.crear(idEmpleado!, nombreCliente, valor);
+    peticion.subscribe({
       next: () => {
         this.isLoading = false;
-        Swal.fire({ title: '¡Garantía registrada!', icon: 'success', timer: 1800, showConfirmButton: false })
+        Swal.fire({ title: this.esEdicion ? 'Garantía actualizada' : '¡Garantía registrada!', icon: 'success', timer: 1800, showConfirmButton: false })
           .then(() => this.dialogRef.close(true));
       },
       error: (err) => {
         this.isLoading = false;
         Swal.fire({
-          title: 'No se pudo registrar',
+          title: this.esEdicion ? 'No se pudo actualizar' : 'No se pudo registrar',
           text: err?.error?.error || 'Ocurrió un error inesperado.',
           icon: 'error',
           confirmButtonColor: '#d33',

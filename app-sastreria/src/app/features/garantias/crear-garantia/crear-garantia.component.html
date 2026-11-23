@@ -1,11 +1,13 @@
 <h2 mat-dialog-title class="dialog-title">
   <mat-icon>verified_user</mat-icon>
-  Nueva garantía
+  {{ esEdicion ? 'Editar garantía' : 'Nueva garantía' }}
 </h2>
 
 <mat-dialog-content class="mat-typography">
   <p class="dialog-subtitle">
-    Registra un trabajo que tuviste que rehacer sin costo para el cliente.
+    {{ esEdicion
+      ? 'Corrige el cliente o el valor. El gasto registrado en Movimientos se actualiza también.'
+      : 'Registra un trabajo que tuviste que rehacer sin costo para el cliente.' }}
   </p>
   <div class="form-wrapper">
     <form [formGroup]="form" autocomplete="off">
@@ -55,7 +57,7 @@
 <!-- Loading overlay sobre el dialog completo -->
 <div class="loading-overlay" *ngIf="isLoading">
   <mat-spinner diameter="48"></mat-spinner>
-  <p class="loading-text">Registrando garantía...</p>
+  <p class="loading-text">{{ esEdicion ? 'Guardando cambios...' : 'Registrando garantía...' }}</p>
 </div>
 
 <mat-dialog-actions align="end" class="dialog-actions">
