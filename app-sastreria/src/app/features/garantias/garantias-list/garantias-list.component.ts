@@ -105,11 +105,10 @@ export class GarantiasListComponent implements OnInit {
     this.cargar();
   }
 
-  /** Admin edita cualquiera; los demás, solo las suyas. Nunca una ya pagada
-   * (ya se reconoció en una nómina). */
+  /** Solo el Admin edita garantías, y nunca una ya pagada (ya se reconoció
+   * en una nómina). */
   puedeEditar(g: any): boolean {
-    if (g.pagado) return false;
-    return this.authService.esAdmin() || g.idEmpleado === this.authService.getIdEmpleado();
+    return this.authService.esAdmin() && !g.pagado;
   }
 
   editarGarantia(g: any): void {
