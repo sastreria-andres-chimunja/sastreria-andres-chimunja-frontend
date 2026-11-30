@@ -155,7 +155,7 @@
             <div class="mov-row-items" [class.mov-row-garantia]="item._esGarantia" *ngFor="let item of resumen.pendientes">
               <div class="mov-desc">
                 <span class="mov-label">{{ item.descripcion || 'Sin descripción' }}</span>
-                <span class="mov-sub" *ngIf="!item._esGarantia">{{ item.nombreCliente }} · Pedido #{{ item.idPedido }} · Ítem #{{ item.idItemPedido }}</span>
+                <span class="mov-sub" *ngIf="!item._esGarantia">{{ item.nombreCliente }} · Pedido #{{ item.idPedido }} · Ítem #{{ item.idItemPedido }}<ng-container *ngIf="insumos(item) > 0"> · <span class="insumos-nota">Insumos −{{ formatCOP(insumos(item)) }}</span></ng-container></span>
                 <span class="mov-sub" *ngIf="item._esGarantia">Garantía</span>
               </div>
               <span class="mov-fecha">{{ item.fechaTerminado || '—' }}</span>
@@ -201,7 +201,7 @@
             <div class="mov-row" [class.mov-row-garantia]="item._esGarantia" *ngFor="let item of resumen.pagados">
               <div class="mov-desc">
                 <span class="mov-label">{{ item.descripcion || 'Sin descripción' }}</span>
-                <span class="mov-sub" *ngIf="!item._esGarantia">{{ item.nombreCliente }} · Pedido #{{ item.idPedido }} · Ítem #{{ item.idItemPedido }}</span>
+                <span class="mov-sub" *ngIf="!item._esGarantia">{{ item.nombreCliente }} · Pedido #{{ item.idPedido }} · Ítem #{{ item.idItemPedido }}<ng-container *ngIf="insumos(item) > 0"> · <span class="insumos-nota">Insumos −{{ formatCOP(insumos(item)) }}</span></ng-container></span>
                 <span class="mov-sub" *ngIf="item._esGarantia">Garantía</span>
               </div>
               <span class="mov-fecha">{{ item.fechaTerminado || '—' }}</span>

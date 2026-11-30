@@ -172,6 +172,11 @@ export class ItemPedidoDialogComponent implements OnInit, OnDestroy {
 
   get esConfeccion(): boolean { return !!this.data.esConfeccion; }
 
+  private valorConfeccion(v: any): number | null | undefined {
+    if (!this.esConfeccion) return undefined;
+    return v === null || v === '' || v === undefined ? null : Number(v);
+  }
+
   private buildForms(): void {
     const item = this.data.item ?? {};
     this.form = this.fb.group({
@@ -181,6 +186,7 @@ export class ItemPedidoDialogComponent implements OnInit, OnDestroy {
       // ítems agregados al editar un pedido quedaban sin comisión.
       comisionEmpleado:  [item.comisionEmpleado ?? 50],
       valorComision:     [item.valorComision ?? null, Validators.min(0)],
+      valorInsumos:      [item.valorInsumos ?? null, Validators.min(0)],
       idEstado:          [item.idEstado ?? null],
       fechaEntrega:      [item.fechaEntrega ? stringToDate(item.fechaEntrega) : new Date(), Validators.required],
       observacion:       [item.observacion ?? ''],
@@ -328,10 +334,10 @@ export class ItemPedidoDialogComponent implements OnInit, OnDestroy {
       descripcion:      formVal.descripcion,
       valor:            formVal.valor,
       comisionEmpleado: formVal.comisionEmpleado ?? 50,
-      // Solo confecciones mandan valor fijo (vacío = null, se paga por %).
-      valorComision:    this.esConfeccion
-        ? (formVal.valorComision === null || formVal.valorComision === '' ? null : Number(formVal.valorComision))
-        : undefined,
+      // Solo confecciones mandan comisión fija e insumos (vacío = null:
+      // comisión por % / sin insumos).
+      valorComision:    this.valorConfeccion(formVal.valorComision),
+      valorInsumos:     this.valorConfeccion(formVal.valorInsumos),
       idEstado:         formVal.idEstado ?? null,
       observacion:      formVal.observacion,
       idEmpleado:       formVal.idEmpleado || null,

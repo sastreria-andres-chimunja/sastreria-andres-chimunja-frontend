@@ -17,7 +17,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ReciboService, ReciboNominaData } from '../../../core/services/recibo.service';
 import { dateToString } from '../../../utils/date.utils';
 import Swal from 'sweetalert2';
-import { valorEmpleadoItem, esConfeccionItem } from '../../../utils/nomina.utils';
+import { valorEmpleadoItem, esConfeccionItem, insumosItem } from '../../../utils/nomina.utils';
 
 export interface NominaDetalleDialogData {
   idEmpleado: number;
@@ -335,6 +335,7 @@ export class NominaDetalleDialogComponent implements OnInit {
 
   /** En la vista del empleado (Mi nómina) no se muestra el valor de las confecciones. */
   esConfeccion(item: any): boolean { return !item._esGarantia && esConfeccionItem(item); }
+  insumos(item: any): number { return insumosItem(item); }
 
   formatCOP(valor: number): string {
     return new Intl.NumberFormat('es-CO', {

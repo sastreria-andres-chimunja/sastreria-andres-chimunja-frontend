@@ -978,3 +978,6 @@
   padding: 2px 9px;
   border-radius: 20px;
 }
+
+/* Insumos de confección descontados al empleado */
+.insumos-nota { color: #c62828; font-weight: 600; font-size: 0.85em; }

@@ -153,6 +153,7 @@
             <span class="meta-item">
               <mat-icon class="meta-icon">attach_money</mat-icon>
               <ng-container *ngIf="esConfeccion(item)">Tu pago: </ng-container>{{ formatCOP(montoVisible(item)) }}
+              <span class="insumos-nota" *ngIf="insumos(item) > 0">(insumos −{{ formatCOP(insumos(item)) }})</span>
             </span>
             <span class="meta-item" *ngIf="item.tipoPrendaMedida">
               <mat-icon class="meta-icon">straighten</mat-icon>
@@ -272,7 +273,7 @@
         </div>
         <div class="detalle-dato">
           <mat-icon class="meta-icon">attach_money</mat-icon>
-          <span><ng-container *ngIf="esConfeccion(itemDetalle)">Tu pago: </ng-container>{{ formatCOP(montoVisible(itemDetalle)) }}</span>
+          <span><ng-container *ngIf="esConfeccion(itemDetalle)">Tu pago: </ng-container>{{ formatCOP(montoVisible(itemDetalle)) }}<span class="insumos-nota" *ngIf="insumos(itemDetalle) > 0"> (insumos −{{ formatCOP(insumos(itemDetalle)) }})</span></span>
         </div>
         <div class="detalle-dato" *ngIf="itemDetalle.tipoPrendaMedida">
           <mat-icon class="meta-icon">straighten</mat-icon>

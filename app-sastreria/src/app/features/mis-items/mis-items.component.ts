@@ -13,7 +13,7 @@ import { EstadoService } from '../../core/services/estado.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ReciboService } from '../../core/services/recibo.service';
 import { ImagenService } from '../../core/services/imagen.service';
-import { valorEmpleadoItem, esConfeccionItem, montoVisibleEmpleado } from '../../utils/nomina.utils';
+import { valorEmpleadoItem, esConfeccionItem, montoVisibleEmpleado, insumosItem } from '../../utils/nomina.utils';
 import { filtrarPorFechaDeEstado, CampoFechaItem, TITULO_CAMPO_FECHA } from '../../utils/filtro-fecha-items';
 
 export interface GrupoPedido {
@@ -244,6 +244,8 @@ export class MisItemsComponent implements OnInit {
 
   esConfeccion(item: any): boolean { return esConfeccionItem(item); }
   montoVisible(item: any): number { return montoVisibleEmpleado(item); }
+  /** Insumos de confección que se le descuentan al empleado (0 si no hay). */
+  insumos(item: any): number { return insumosItem(item); }
 
   esAsignado(item: any): boolean {
     return (item.nombreEstado ?? '').toLowerCase().includes('asignad');

@@ -53,6 +53,15 @@
           <mat-error *ngIf="form.get('valorComision')?.hasError('min')">No puede ser negativo</mat-error>
         </mat-form-field>
 
+        <!-- Solo confecciones: insumos que se le cobran al empleado en la nómina -->
+        <mat-form-field appearance="outline" class="form-field" subscriptSizing="dynamic" *ngIf="esConfeccion">
+          <mat-label>Insumos ($) (opcional)</mat-label>
+          <mat-icon matPrefix>inventory_2</mat-icon>
+          <input matInput formControlName="valorInsumos" type="number" min="0" placeholder="0" />
+          <mat-hint>Se le descuentan al empleado en la nómina.</mat-hint>
+          <mat-error *ngIf="form.get('valorInsumos')?.hasError('min')">No puede ser negativo</mat-error>
+        </mat-form-field>
+
         <mat-form-field appearance="outline" class="form-field">
           <mat-label>Estado</mat-label>
           <mat-icon matPrefix>flag</mat-icon>
