@@ -13,7 +13,7 @@ import { EstadoService } from '../../core/services/estado.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ReciboService } from '../../core/services/recibo.service';
 import { ImagenService } from '../../core/services/imagen.service';
-import { valorEmpleadoItem } from '../../utils/nomina.utils';
+import { valorEmpleadoItem, esConfeccionItem, montoVisibleEmpleado } from '../../utils/nomina.utils';
 import { filtrarPorFechaDeEstado, CampoFechaItem, TITULO_CAMPO_FECHA } from '../../utils/filtro-fecha-items';
 
 export interface GrupoPedido {
@@ -239,8 +239,11 @@ export class MisItemsComponent implements OnInit {
   }
 
   totalGrupo(grupo: GrupoPedido): number {
-    return grupo.items.reduce((s, i) => s + Number(i.valor ?? 0), 0);
+    return grupo.items.reduce((s, i) => s + montoVisibleEmpleado(i), 0);
   }
+
+  esConfeccion(item: any): boolean { return esConfeccionItem(item); }
+  montoVisible(item: any): number { return montoVisibleEmpleado(item); }
 
   esAsignado(item: any): boolean {
     return (item.nombreEstado ?? '').toLowerCase().includes('asignad');
@@ -318,7 +321,7 @@ export class MisItemsComponent implements OnInit {
         if (hasta && f > hasta) return false;
         return true;
       })
-      .reduce((s, i) => s + Number(i.valor ?? 0), 0);
+      .reduce((s, i) => s + montoVisibleEmpleado(i), 0);
   }
 
   get etiquetaValorTerminado(): string {

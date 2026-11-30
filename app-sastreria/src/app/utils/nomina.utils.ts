@@ -8,3 +8,17 @@ export function valorEmpleadoItem(item: any): number {
     ? Number(item.valorComision)
     : Number(item.valor ?? 0) * Number(item.comisionEmpleado ?? 0) / 100;
 }
+
+/** El ítem es de un pedido de confección. */
+export function esConfeccionItem(item: any): boolean {
+  return /confecci/i.test(item?.nombreTipoPedido ?? '');
+}
+
+/**
+ * Monto que puede ver un empleado/asistente: en confecciones, solo lo que se
+ * le paga al empleado (el valor de la prenda es reservado del Admin); en el
+ * resto, el valor del ítem como siempre.
+ */
+export function montoVisibleEmpleado(item: any): number {
+  return esConfeccionItem(item) ? valorEmpleadoItem(item) : Number(item.valor ?? 0);
+}

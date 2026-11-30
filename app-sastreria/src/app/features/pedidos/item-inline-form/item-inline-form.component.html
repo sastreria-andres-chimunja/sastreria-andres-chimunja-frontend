@@ -27,11 +27,11 @@
       </mat-form-field>
 
       <!-- Solo confecciones: valor exacto que se le paga al empleado (en vez del %) -->
-      <mat-form-field appearance="outline" class="form-field" *ngIf="esConfeccion">
+      <mat-form-field appearance="outline" class="form-field" subscriptSizing="dynamic" *ngIf="esConfeccion">
         <mat-label>Comisión del empleado ($)</mat-label>
         <mat-icon matPrefix>payments</mat-icon>
         <input matInput formControlName="valorComision" type="number" min="0" placeholder="Vacío = 50%" />
-        <mat-hint>Valor exacto que se le paga en la nómina. Vacío: 50% del valor.</mat-hint>
+        <mat-hint>Lo que se le paga en la nómina. Vacío = 50%.</mat-hint>
         <mat-error *ngIf="form.get('valorComision')?.hasError('min')">No puede ser negativo</mat-error>
       </mat-form-field>
 
