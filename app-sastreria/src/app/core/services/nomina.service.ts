@@ -26,8 +26,9 @@ export class NominaService {
     return this.http.get(`${this.api}/${idEmpleado}`, { params });
   }
 
-  liquidar(idEmpleado: number) {
-    return this.http.post(`${this.api}/${idEmpleado}/liquidar`, {});
+  /** Sin fechas liquida todo lo pendiente; con fechas (dd/mm/aaaa), solo ese período. */
+  liquidar(idEmpleado: number, fechaInicio?: string, fechaFin?: string) {
+    return this.http.post(`${this.api}/${idEmpleado}/liquidar`, { fechaInicio, fechaFin });
   }
 
   /**

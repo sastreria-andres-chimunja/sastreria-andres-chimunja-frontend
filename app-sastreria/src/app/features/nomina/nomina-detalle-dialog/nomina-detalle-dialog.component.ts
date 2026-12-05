@@ -214,22 +214,40 @@ export class NominaDetalleDialogComponent implements OnInit {
   }
 
   /**
-   * Liquida TODOS los ítems pendientes del empleado (sin importar el
-   * período elegido acá — es la misma acción masiva de siempre). Por eso
-   * solo se muestra cuando no hay un filtro de fecha activo: con un
-   * filtro puesto, "Pendiente de pago" ya no representa el total real, y
-   * el botón terminaría pagando de más de lo que el número visible sugiere.
+   * Sin filtro de fecha liquida TODO lo pendiente del empleado; con filtro,
+   * solo lo del período elegido (el backend usa el mismo criterio de fechas
+   * que este resumen, así que paga lo que se ve en pantalla). Con filtro se
+   * pide confirmar el período antes de pagar.
    */
   pagarTodo(): void {
     const pendientes = this.resumen?.pendientes ?? [];
     if (pendientes.length === 0) return;
+    if (!this.filtroFechaActivo) { this.ejecutarLiquidacion(); return; }
+
+    const inicio = this.fechaInicioCtrl.value ? dateToString(this.fechaInicioCtrl.value) : undefined;
+    const fin = this.fechaFinCtrl.value ? dateToString(this.fechaFinCtrl.value) : undefined;
+    const periodo = inicio && fin
+      ? (inicio === fin ? `del <b>${inicio}</b>` : `del <b>${inicio}</b> al <b>${fin}</b>`)
+      : inicio ? `desde el <b>${inicio}</b>` : `hasta el <b>${fin}</b>`;
+    Swal.fire({
+      title: '¿Liquidar este período?',
+      html: `Se pagarán solo los <b>${pendientes.length}</b> ítem(s) ${periodo}, por <b>${this.formatCOP(this.resumen.totalPendiente)}</b>.<br>Lo pendiente de otras fechas queda sin pagar.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#185FA5',
+      confirmButtonText: 'Sí, liquidar',
+      cancelButtonText: 'Cancelar',
+    }).then((r) => { if (r.isConfirmed) this.ejecutarLiquidacion(inicio, fin); });
+  }
+
+  private ejecutarLiquidacion(inicio?: string, fin?: string): void {
     this.pagandoTodo       = true;
     this.ultimoItemPagado  = null;
     this.avisoPegarImagenNomina = false;
     this.avisoAdjuntarImagenNomina = false;
     this.imagenPromise = undefined;
 
-    this.nominaService.liquidar(this.data.idEmpleado).subscribe({
+    this.nominaService.liquidar(this.data.idEmpleado, inicio, fin).subscribe({
       next: (resp: any) => {
         this.pagandoTodo = false;
         const items: any[] = resp?.items ?? [];

@@ -132,17 +132,14 @@
             <p>Todo al día — sin ítems pendientes{{ filtroFechaActivo ? ' en este período' : '' }}</p>
           </div>
 
-          <div class="pagar-todo-bar" *ngIf="resumen.pendientes.length > 0 && !data.soloLectura && !filtroFechaActivo">
+          <div class="pagar-todo-bar" *ngIf="resumen.pendientes.length > 0 && !data.soloLectura">
             <span class="pagar-todo-hint">{{ resumen.pendientes.length }} ítem(s) pendiente(s) · {{ formatCOP(resumen.totalPendiente) }}</span>
             <button class="btn-pagar-todo" (click)="pagarTodo()" [disabled]="pagandoTodo">
               <mat-icon *ngIf="!pagandoTodo">payments</mat-icon>
               <mat-spinner *ngIf="pagandoTodo" diameter="14"></mat-spinner>
-              <span>{{ pagandoTodo ? 'Liquidando…' : 'Liquidar todo' }}</span>
+              <span>{{ pagandoTodo ? 'Liquidando…' : (filtroFechaActivo ? 'Liquidar período' : 'Liquidar todo') }}</span>
             </button>
           </div>
-          <p class="filtro-hint" *ngIf="resumen.pendientes.length > 0 && !data.soloLectura && filtroFechaActivo">
-            Quita el filtro de fecha para liquidar todo lo pendiente de una vez.
-          </p>
 
           <div class="movimiento-list" *ngIf="resumen.pendientes.length > 0">
             <div class="mov-header-items">
