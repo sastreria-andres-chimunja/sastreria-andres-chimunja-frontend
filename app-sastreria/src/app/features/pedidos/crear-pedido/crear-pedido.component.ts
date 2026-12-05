@@ -419,6 +419,13 @@ export class CrearPedidoComponent implements OnInit {
     return /confecci/i.test(tipo?.nombre ?? '');
   }
 
+  /** El pedido es de arreglo (según el tipo elegido en el formulario). */
+  get esArreglo(): boolean {
+    const id = this.form?.get('idTipoPedido')?.value;
+    const tipo = this.tiposPedido.find((t) => t.idTipoPedido === id);
+    return /arreglo/i.test(tipo?.nombre ?? '');
+  }
+
   // ── Modo EDITAR: dialog (comportamiento actual) ───────────────
   abrirDialogoItem(item?: any): void {
     const dialogData: ItemDialogData = {
@@ -429,6 +436,7 @@ export class CrearPedidoComponent implements OnInit {
       medidas:   this.clienteMedidas,
       imagenes:  item?._fotos ?? [],
       esConfeccion: this.esConfeccion,
+      esArreglo:    this.esArreglo,
     };
 
     const ref = this.dialog.open(ItemPedidoDialogComponent, {

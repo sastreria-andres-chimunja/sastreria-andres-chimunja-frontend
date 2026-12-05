@@ -1,7 +1,7 @@
 /**
  * Lo que gana el empleado por un ítem: el valor fijo de comisión si lo tiene
  * (confecciones) o valor × % de comisión (arreglos y el resto), menos los
- * insumos de confección que se le cobran. Misma regla que el backend
+ * insumos de arreglo que se le cobran. Misma regla que el backend
  * (src/utils/nomina.utils.js).
  */
 export function valorEmpleadoItem(item: any): number {
@@ -11,7 +11,7 @@ export function valorEmpleadoItem(item: any): number {
   return comision - insumosItem(item);
 }
 
-/** Insumos de confección que se le cobran al empleado por el ítem (0 si no hay). */
+/** Insumos de arreglo que se le cobran al empleado por el ítem (0 si no hay). */
 export function insumosItem(item: any): number {
   return Number(item?.valorInsumos ?? 0);
 }

@@ -42,6 +42,7 @@ export class ItemInlineFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() modoEdicion = false;
   /** Pedido de confección: muestra el campo de comisión de valor fijo. */
   @Input() esConfeccion = false;
+  @Input() esArreglo = false;
 
   @Output() itemGuardado = new EventEmitter<ItemDialogResult>();
   @Output() cancelarEdicion = new EventEmitter<void>();
@@ -312,7 +313,7 @@ export class ItemInlineFormComponent implements OnInit, OnChanges, OnDestroy {
         descripcion: formVal.descripcion,
         valor:       formVal.valor,
         valorComision: this.valorConfeccionDelForm(formVal.valorComision),
-        valorInsumos:  this.valorConfeccionDelForm(formVal.valorInsumos),
+        valorInsumos:  this.valorArregloDelForm(formVal.valorInsumos),
         idEmpleado:  formVal.idEmpleado || null,
         idMedida:    this.modoMedida === 'guardada' ? formVal.idMedidaGuardada : null,
       },
@@ -328,11 +329,14 @@ export class ItemInlineFormComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.modoEdicion) this.resetForm();
   }
 
-  /** Comisión fija e insumos solo se mandan en confecciones (vacío = null:
-   * comisión por % / sin insumos). */
+  /** La comisión fija solo se manda en confecciones (vacío = null: comisión por %). */
   private valorConfeccionDelForm(v: any): number | null | undefined {
-    if (!this.esConfeccion) return undefined;
-    return v === null || v === '' || v === undefined ? null : Number(v);
+    return this.esConfeccion ? numeroOpcional(v) : undefined;
+  }
+
+  /** Los insumos solo se mandan en arreglos (vacío = null: sin insumos). */
+  private valorArregloDelForm(v: any): number | null | undefined {
+    return this.esArreglo ? numeroOpcional(v) : undefined;
   }
 
   cancelar(): void { this.cancelarEdicion.emit(); }
@@ -350,7 +354,7 @@ export class ItemInlineFormComponent implements OnInit, OnChanges, OnDestroy {
         descripcion: formVal.descripcion,
         valor:       formVal.valor,
         valorComision: this.valorConfeccionDelForm(formVal.valorComision),
-        valorInsumos:  this.valorConfeccionDelForm(formVal.valorInsumos),
+        valorInsumos:  this.valorArregloDelForm(formVal.valorInsumos),
         idEmpleado:  formVal.idEmpleado || null,
         idMedida:    this.modoMedida === 'guardada' ? formVal.idMedidaGuardada : null,
       },
@@ -375,4 +379,8 @@ export class ItemInlineFormComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.medidaSeleccionada) return null;
     return (this.medidaSeleccionada as any)[key] ?? null;
   }
+}
+
+function numeroOpcional(v: any): number | null {
+  return v === null || v === '' || v === undefined ? null : Number(v);
 }

@@ -27,6 +27,7 @@ export interface ItemDialogData {
   imagenes?: any[];
   /** Pedido de confección: muestra el campo de comisión de valor fijo. */
   esConfeccion?: boolean;
+  esArreglo?: boolean;
 }
 
 export interface ItemDialogResult {
@@ -171,9 +172,11 @@ export class ItemPedidoDialogComponent implements OnInit, OnDestroy {
   }
 
   get esConfeccion(): boolean { return !!this.data.esConfeccion; }
+  get esArreglo(): boolean { return !!this.data.esArreglo; }
 
-  private valorConfeccion(v: any): number | null | undefined {
-    if (!this.esConfeccion) return undefined;
+  /** Vacío = null; undefined = no aplica a este tipo de pedido (no se manda). */
+  private valorSi(aplica: boolean, v: any): number | null | undefined {
+    if (!aplica) return undefined;
     return v === null || v === '' || v === undefined ? null : Number(v);
   }
 
@@ -334,10 +337,10 @@ export class ItemPedidoDialogComponent implements OnInit, OnDestroy {
       descripcion:      formVal.descripcion,
       valor:            formVal.valor,
       comisionEmpleado: formVal.comisionEmpleado ?? 50,
-      // Solo confecciones mandan comisión fija e insumos (vacío = null:
-      // comisión por % / sin insumos).
-      valorComision:    this.valorConfeccion(formVal.valorComision),
-      valorInsumos:     this.valorConfeccion(formVal.valorInsumos),
+      // Comisión fija solo en confecciones; insumos solo en arreglos
+      // (vacío = null: comisión por % / sin insumos).
+      valorComision:    this.valorSi(this.esConfeccion, formVal.valorComision),
+      valorInsumos:     this.valorSi(this.esArreglo, formVal.valorInsumos),
       idEstado:         formVal.idEstado ?? null,
       observacion:      formVal.observacion,
       idEmpleado:       formVal.idEmpleado || null,

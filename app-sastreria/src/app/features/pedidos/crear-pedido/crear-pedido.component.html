@@ -255,6 +255,7 @@
                       [item]="it"
                       [modoEdicion]="true"
                       [esConfeccion]="esConfeccion"
+                [esArreglo]="esArreglo"
                       (itemGuardado)="onItemActualizado($event, i)"
                       (cancelarEdicion)="panelExpandidoIdx = null">
                     </app-item-inline-form>
@@ -300,6 +301,7 @@
                 [idPedido]="0"
                 [modoEdicion]="false"
                 [esConfeccion]="esConfeccion"
+                [esArreglo]="esArreglo"
                 (itemGuardado)="onItemAgregado($event)"
                 (valorCambiado)="valorFormActual = $event">
               </app-item-inline-form>

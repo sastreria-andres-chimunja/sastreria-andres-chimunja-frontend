@@ -244,7 +244,7 @@ export class MisItemsComponent implements OnInit {
 
   esConfeccion(item: any): boolean { return esConfeccionItem(item); }
   montoVisible(item: any): number { return montoVisibleEmpleado(item); }
-  /** Insumos de confección que se le descuentan al empleado (0 si no hay). */
+  /** Insumos de arreglo que se le descuentan al empleado (0 si no hay). */
   insumos(item: any): number { return insumosItem(item); }
 
   esAsignado(item: any): boolean {
