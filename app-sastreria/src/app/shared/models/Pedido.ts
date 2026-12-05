@@ -21,6 +21,11 @@ export class Pedido {
   empleadoAsignado?: string | null = null;
   /** Fecha/hora en que el pedido pasó a "Entregado" (se limpia si se revierte). */
   fechaEntregado?: string | null = null;
+  /** Horas de los cambios de estado (hora Colombia): "3:45 p. m." / "05/12 3:45 p. m.". */
+  horaRecibido?: string | null = null;
+  asignadoEn?: string | null = null;
+  terminadoEn?: string | null = null;
+  horaEntregado?: string | null = null;
   /** Fotos de referencia de todos los ítems del pedido, juntas. */
   fotos?: { idImagen: number; rutaImagen: string }[];
 }

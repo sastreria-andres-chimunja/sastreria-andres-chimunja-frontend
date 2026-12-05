@@ -727,3 +727,16 @@
   padding: 2px 9px;
   border-radius: 20px;
 }
+
+/* Botón "Ver más" (render por tandas de la lista) */
+.ver-mas { display: flex; justify-content: center; padding: 12px 0 24px; }
+.btn-ver-mas {
+  border: 1px solid var(--primary); background: transparent; color: var(--primary);
+  border-radius: 999px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-ver-mas:hover { background: var(--primary); color: #fff; }
+
+/* Horas de los cambios de estado: discretas, para no recargar la tarjeta */
+.amount-hora { font-size: 10px; font-weight: 500; color: var(--text-secondary, #888); line-height: 1.2; }
+.hora-cambio { font-size: 10.5px; font-weight: 500; color: var(--text-secondary, #888); white-space: nowrap; margin-left: 2px; }
+.items-progreso { flex-wrap: wrap; }

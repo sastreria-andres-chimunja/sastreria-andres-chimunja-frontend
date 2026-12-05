@@ -193,7 +193,7 @@
 
   <!-- LISTA DE TARJETAS -->
   <div class="card-list" *ngIf="pedidosFiltrados.length > 0; else sinResultados">
-    <div class="ped-card" *ngFor="let p of pedidosFiltrados">
+    <div class="ped-card" *ngFor="let p of pedidosVisibles; trackBy: trackPedido">
 
       <div class="card-stripe" [ngClass]="'stripe-' + estadoClase(p)"></div>
 
@@ -221,6 +221,7 @@
         <div class="amount-item">
           <span class="amount-label">Recibido</span>
           <span class="amount-value">{{ p.fechaRecibido || '—' }}</span>
+          <span class="amount-hora" *ngIf="p.horaRecibido">{{ p.horaRecibido }}</span>
         </div>
         <div class="amount-item">
           <span class="amount-label">Entrega</span>
@@ -255,6 +256,7 @@
         <span [class.items-completo-text]="p.itemsTerminados === p.totalItems">
           {{ p.itemsTerminados }}/{{ p.totalItems }} ítems terminados
         </span>
+        <span class="hora-cambio" *ngIf="p.terminadoEn">· {{ p.terminadoEn }}</span>
       </div>
 
       <!-- Progreso de ítems asignados (independiente de quién -- ver el chip
@@ -264,6 +266,7 @@
         <span [class.items-completo-text]="p.itemsAsignados === p.totalItems">
           {{ p.itemsAsignados }}/{{ p.totalItems }} ítems asignados
         </span>
+        <span class="hora-cambio" *ngIf="p.asignadoEn">· {{ p.asignadoEn }}</span>
       </div>
 
       <!-- Fotos de referencia: si hay, miniaturas para ampliar; si no, aviso -->
@@ -284,6 +287,7 @@
       <div class="entregado-chip" *ngIf="p.fechaEntregado">
         <mat-icon class="entregado-chip-icon">event_available</mat-icon>
         <span>Entregado: {{ p.fechaEntregado }}</span>
+        <span class="hora-cambio" *ngIf="p.horaEntregado">· {{ p.horaEntregado }}</span>
       </div>
 
       <!-- Días restantes -->
@@ -334,6 +338,13 @@
       </div>
 
     </div>
+  </div>
+
+  <!-- Más tarjetas: se cargan solas al acercarse al final (o con el botón) -->
+  <div class="ver-mas" *ngIf="hayMas" #sentinela>
+    <button class="btn-ver-mas" (click)="mostrarMas()">
+      Ver más ({{ pedidosVisibles.length }} de {{ pedidosFiltrados.length }})
+    </button>
   </div>
 
   <!-- ESTADO VACÍO -->

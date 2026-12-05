@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -28,6 +28,12 @@ import Swal from 'sweetalert2';
 
 type TabTipoPedido = 'arreglo' | 'confeccion';
 
+// Un solo formateador: crearlo en cada llamada (varias por tarjeta y por
+// ciclo de detección de cambios) era de lo más costoso de la pantalla.
+const FORMATO_COP = new Intl.NumberFormat('es-CO', {
+  style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0,
+});
+
 @Component({
   selector: 'app-pedidos-list',
   standalone: true,
@@ -45,7 +51,7 @@ type TabTipoPedido = 'arreglo' | 'confeccion';
   templateUrl: './pedidos-list.component.html',
   styleUrl: './pedidos-list.component.css',
 })
-export class PedidosListComponent implements OnInit {
+export class PedidosListComponent implements OnInit, OnDestroy {
   pedidos: Pedido[] = [];
   pedidosFiltrados: Pedido[] = [];
   busqueda = '';
@@ -79,6 +85,7 @@ export class PedidosListComponent implements OnInit {
     private reciboService: ReciboService,
     private imagenService: ImagenService,
     private filtroFechaService: FiltroFechaPedidosService,
+    private zone: NgZone,
   ) {}
 
   ngOnInit(): void {
@@ -144,15 +151,16 @@ export class PedidosListComponent implements OnInit {
   }
 
   // ── Tab tipo de pedido ────────────────────────────────────────
-  get pedidosDelTab(): Pedido[] {
-    return this.pedidos.filter((p) => this.perteneceATab(p, this.tabTipo));
-  }
+  /** Pedidos del tab activo -- se recalcula en aplicarBusqueda(), no en cada
+   * ciclo de detección de cambios (antes era un getter que recorría todos los
+   * pedidos varias veces por cada clic). */
+  pedidosDelTab: Pedido[] = [];
 
-  get countTabArreglo(): number {
+  private calcular_countTabArreglo(): number {
     return this.pedidos.filter((p) => this.perteneceATab(p, 'arreglo')).length;
   }
 
-  get countTabConfeccion(): number {
+  private calcular_countTabConfeccion(): number {
     return this.pedidos.filter((p) => this.perteneceATab(p, 'confeccion')).length;
   }
 
@@ -168,6 +176,7 @@ export class PedidosListComponent implements OnInit {
   }
 
   aplicarBusqueda(): void {
+    this.pedidosDelTab = this.pedidos.filter((p) => this.perteneceATab(p, this.tabTipo));
     let resultado = [...this.pedidosDelTab];
 
     // Los pedidos "No realizado" quedan ocultos salvo que se active ese filtro a propósito
@@ -212,6 +221,65 @@ export class PedidosListComponent implements OnInit {
     }
 
     this.pedidosFiltrados = resultado;
+    this.cantidadVisible = PedidosListComponent.TARJETAS_POR_TANDA;
+    this.actualizarVisibles();
+    this.recalcularResumen();
+  }
+
+  // ── Render por tandas ──────────────────────────────────────
+  // Dibujar ~2.000 tarjetas de una vez hacía lenta la apertura (sobre todo en
+  // celular): se muestran de a 30 y se agregan más al acercarse al final
+  // (o con el botón "Ver más").
+  static readonly TARJETAS_POR_TANDA = 30;
+  cantidadVisible = PedidosListComponent.TARJETAS_POR_TANDA;
+  pedidosVisibles: Pedido[] = [];
+  private observador?: IntersectionObserver;
+
+  @ViewChild('sentinela') set sentinela(el: ElementRef<HTMLElement> | undefined) {
+    this.observador?.disconnect();
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    this.observador = new IntersectionObserver((entradas) => {
+      if (entradas.some((e) => e.isIntersecting)) this.zone.run(() => this.mostrarMas());
+    }, { rootMargin: '600px' });
+    this.observador.observe(el.nativeElement);
+  }
+
+  get hayMas(): boolean { return this.cantidadVisible < this.pedidosFiltrados.length; }
+
+  mostrarMas(): void {
+    if (!this.hayMas) return;
+    this.cantidadVisible += PedidosListComponent.TARJETAS_POR_TANDA;
+    this.actualizarVisibles();
+  }
+
+  private actualizarVisibles(): void {
+    this.pedidosVisibles = this.pedidosFiltrados.slice(0, this.cantidadVisible);
+  }
+
+  trackPedido = (_: number, p: Pedido) => p.idPedido;
+
+  ngOnDestroy(): void { this.observador?.disconnect(); }
+
+  // ── Contadores del resumen (calculados una vez por carga/filtro) ──
+  countTabArreglo = 0; countTabConfeccion = 0;
+  total = 0; noRealizados = 0; pendientes = 0; asignados = 0; terminados = 0;
+  valorTerminados = 0; porVencer = 0; vencidos = 0; entregados = 0;
+  terminadosVencidos = 0; valorTotalListado = 0;
+
+  private recalcularResumen(): void {
+    this.countTabArreglo = this.calcular_countTabArreglo();
+    this.countTabConfeccion = this.calcular_countTabConfeccion();
+    this.total = this.calcular_total();
+    this.noRealizados = this.calcular_noRealizados();
+    this.pendientes = this.calcular_pendientes();
+    this.asignados = this.calcular_asignados();
+    this.terminados = this.calcular_terminados();
+    this.valorTerminados = this.calcular_valorTerminados();
+    this.porVencer = this.calcular_porVencer();
+    this.vencidos = this.calcular_vencidos();
+    this.entregados = this.calcular_entregados();
+    this.terminadosVencidos = this.calcular_terminadosVencidos();
+    this.valorTotalListado = this.calcular_valorTotalListado();
   }
 
   setFiltro(filtro: string | null): void {
@@ -405,39 +473,39 @@ export class PedidosListComponent implements OnInit {
   }
 
   // ── Resumen (dentro del tab activo) ─────────────────────────
-  get total(): number {
+  private calcular_total(): number {
     return this.pedidosDelTab.filter((p) => !this.esNoRealizado(p)).length;
   }
 
-  get noRealizados(): number {
+  private calcular_noRealizados(): number {
     return this.pedidosDelTab.filter((p) => this.esNoRealizado(p)).length;
   }
 
-  get pendientes(): number {
+  private calcular_pendientes(): number {
     return this.pedidosDelTab.filter(
       (p) => (p.nombreEstado ?? '').toLowerCase().includes('pendiente')
     ).length;
   }
 
-  get asignados(): number {
+  private calcular_asignados(): number {
     return this.pedidosDelTab.filter(
       (p) => (p.nombreEstado ?? '').toLowerCase().includes('asignad')
     ).length;
   }
 
-  get terminados(): number {
+  private calcular_terminados(): number {
     return this.pedidosDelTab.filter(
       (p) => (p.nombreEstado ?? '').toLowerCase().includes('terminad')
     ).length;
   }
 
-  get valorTerminados(): number {
+  private calcular_valorTerminados(): number {
     return this.pedidosDelTab
       .filter((p) => (p.nombreEstado ?? '').toLowerCase().includes('terminad'))
       .reduce((acc, p) => acc + Number(p.valorTotal ?? 0), 0);
   }
 
-  get porVencer(): number {
+  private calcular_porVencer(): number {
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     const limite = new Date(hoy); limite.setDate(limite.getDate() + 7);
     return this.pedidosDelTab.filter((p) => {
@@ -447,7 +515,7 @@ export class PedidosListComponent implements OnInit {
     }).length;
   }
 
-  get vencidos(): number {
+  private calcular_vencidos(): number {
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     return this.pedidosDelTab.filter((p) => {
       if (this.esEntregado(p) || this.esCancelado(p) || this.esTerminado(p) || this.esNoRealizado(p)) return false;
@@ -455,12 +523,12 @@ export class PedidosListComponent implements OnInit {
     }).length;
   }
 
-  get entregados(): number {
+  private calcular_entregados(): number {
     return this.pedidosDelTab.filter((p) => this.esEntregado(p)).length;
   }
 
   /** Terminados cuya fecha de entrega quedó más de 30 días atrás — nunca se entregaron. */
-  get terminadosVencidos(): number {
+  private calcular_terminadosVencidos(): number {
     return this.pedidosDelTab.filter((p) => this.esTerminadoVencido(p)).length;
   }
 
@@ -472,7 +540,7 @@ export class PedidosListComponent implements OnInit {
    * -- a propósito: es una suma "bajo demanda" para un estado puntual, no un
    * total general de todo lo listado.
    */
-  get valorTotalListado(): number {
+  private calcular_valorTotalListado(): number {
     if (this.filtroEstado === null) return 0;
     return this.pedidosFiltrados.reduce((acc, p) => {
       if (this.esTerminado(p)) return acc;
@@ -526,9 +594,6 @@ export class PedidosListComponent implements OnInit {
   }
 
   formatCOP(valor: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency', currency: 'COP',
-      minimumFractionDigits: 0, maximumFractionDigits: 0,
-    }).format(valor ?? 0);
+    return FORMATO_COP.format(valor ?? 0);
   }
 }
